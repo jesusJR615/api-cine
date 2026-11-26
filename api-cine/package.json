@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "build": "prisma generate",
     "dev": "node --watch src/app.js",
     "start": "node src/app.js",
     "start:prod": "prisma migrate deploy && node prisma/seed.js && node src/app.js",
