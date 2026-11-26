@@ -6,8 +6,7 @@
     "build": "prisma generate",
     "dev": "node --watch src/app.js",
     "start": "node src/app.js",
-    "start:prod": "prisma migrate deploy && node prisma/seed.js && node src/app.js",
-    "postinstall": "node scripts/patch-prisma-studio.js"
+    "start:prod": "prisma migrate deploy && node prisma/seed.js && node src/app.js"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.0",
