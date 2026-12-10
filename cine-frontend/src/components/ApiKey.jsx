@@ -29,7 +29,9 @@ export default function ApiKey({ apiKey, onGuardar }) {
         </h2>
 
         <form onSubmit={claveGuardada}>
-          <label htmlFor="api-key" className="form-label">Clave de API</label>
+          <label htmlFor="api-key" className="form-label">
+            Clave de API
+          </label>
 
           {/* Agrupo el icono, el texto y el botón en la misma linea */}
           <div className="input-group">
@@ -45,7 +47,9 @@ export default function ApiKey({ apiKey, onGuardar }) {
               placeholder="Escribe aquí tu clave"
               onChange={(e) => setValor(e.target.value)}
             />
-            <button type="submit" className="btn btn-outline-primary">Usar</button>
+            <button type="submit" className="btn btn-outline-primary">
+              Usar
+            </button>
           </div>
         </form>
 
@@ -53,13 +57,18 @@ export default function ApiKey({ apiKey, onGuardar }) {
         {apiKey ? (
           <p className="form-text mt-2 mb-0">
             Clave activa para esta sesión.{" "}
-            <button type="button" className="btn btn-link btn-sm p-0 align-baseline"
-              onClick={claveQuitada}>
+            <button
+              type="button"
+              className="btn btn-link btn-sm p-0 align-baseline"
+              onClick={claveQuitada}
+            >
               Quitar
             </button>
           </p>
         ) : (
-          <p className="form-text mt-2 mb-0">Sin clave: solo podrás consultar.</p>
+          <p className="form-text mt-2 mb-0">
+            Sin clave: solo podrás consultar.
+          </p>
         )}
       </div>
     </section>

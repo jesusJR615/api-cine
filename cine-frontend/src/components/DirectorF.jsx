@@ -54,44 +54,84 @@ export default function DirectorF({ onCrear, ocupado }) {
     //Creo una sección y dentro de ella creo el formulario con sus respectivos campos
     <section className="card shadow-sm mb-4" aria-labelledby="titulo-director">
       <div className="card-body">
-        <h2 id="titulo-director" className="h5 card-title">Nuevo director</h2>
+        <h2 id="titulo-director" className="h5 card-title">
+          Nuevo director
+        </h2>
 
         {/* Manejo el estado (R11) - Usamos noValidate para aplicar nuestras propias validaciones */}
         <form onSubmit={Envio} noValidate>
           <div className="mb-3">
-            <label htmlFor="nombre" className="form-label">Nombre</label>
-            <input id="nombre" className="form-control" value={datos.nombre}
-              onChange={(e) => cambiarCampo("nombre", e.target.value)} disabled={ocupado} />
+            <label htmlFor="nombre" className="form-label">
+              Nombre
+            </label>
+            <input
+              id="nombre"
+              className="form-control"
+              value={datos.nombre}
+              onChange={(e) => cambiarCampo("nombre", e.target.value)}
+              disabled={ocupado}
+            />
           </div>
 
           <div className="mb-3">
-            <label htmlFor="apellido" className="form-label">Apellido</label>
-            <input id="apellido" className="form-control" value={datos.apellido}
-              onChange={(e) => cambiarCampo("apellido", e.target.value)} disabled={ocupado} />
+            <label htmlFor="apellido" className="form-label">
+              Apellido
+            </label>
+            <input
+              id="apellido"
+              className="form-control"
+              value={datos.apellido}
+              onChange={(e) => cambiarCampo("apellido", e.target.value)}
+              disabled={ocupado}
+            />
           </div>
 
           <div className="mb-3">
-            <label htmlFor="edad" className="form-label">Edad (18-66)</label>
-            <input id="edad" type="number" className="form-control" value={datos.edad}
-              onChange={(e) => cambiarCampo("edad", e.target.value)} disabled={ocupado} />
+            <label htmlFor="edad" className="form-label">
+              Edad (18-66)
+            </label>
+            <input
+              id="edad"
+              type="number"
+              className="form-control"
+              value={datos.edad}
+              onChange={(e) => cambiarCampo("edad", e.target.value)}
+              disabled={ocupado}
+            />
           </div>
 
           <div className="mb-3">
-            <label htmlFor="nacionalidad" className="form-label">Nacionalidad</label>
-            <input id="nacionalidad" className="form-control" value={datos.nacionalidad}
-              onChange={(e) => cambiarCampo("nacionalidad", e.target.value)} disabled={ocupado} />
+            <label htmlFor="nacionalidad" className="form-label">
+              Nacionalidad
+            </label>
+            <input
+              id="nacionalidad"
+              className="form-control"
+              value={datos.nacionalidad}
+              onChange={(e) => cambiarCampo("nacionalidad", e.target.value)}
+              disabled={ocupado}
+            />
           </div>
 
           {/* Manejo el estado (R9, R17) */}
           {errorFormulario && (
-            <div className="alert alert-danger py-2" role="alert">{errorFormulario}</div>
+            <div className="alert alert-danger py-2" role="alert">
+              {errorFormulario}
+            </div>
           )}
 
           {/* Se muestra en icono de carga mientras se envían los datos */}
-          <button type="submit" className="btn btn-primary w-100" disabled={ocupado}>
+          <button
+            type="submit"
+            className="btn btn-primary w-100"
+            disabled={ocupado}
+          >
             {ocupado ? (
               <>
-                <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                <span
+                  className="spinner-border spinner-border-sm me-2"
+                  aria-hidden="true"
+                ></span>
                 Guardando…
               </>
             ) : (

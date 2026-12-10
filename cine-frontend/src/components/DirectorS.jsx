@@ -1,10 +1,17 @@
 //Esta clase se encarga de seleccionar los directores
 //que tenemos creados a través de un desplegable
 
-export default function DirectorS({ directores, valor, onChange, deshabilitado }) {
+export default function DirectorS({
+  directores,
+  valor,
+  onChange,
+  deshabilitado,
+}) {
   return (
     <>
-      <label htmlFor="director" className="form-label">Director</label>
+      <label htmlFor="director" className="form-label">
+        Director
+      </label>
       <select
         id="director"
         className="form-select"
