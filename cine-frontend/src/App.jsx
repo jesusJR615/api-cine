@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react'; // Utilizo 'useEffect' para sincronizar un elemento que ha sido renderizado en la pantalla 
+import { useState, useEffect } from "react"; // Utilizo 'useEffect' para sincronizar un elemento que ha sido renderizado en la pantalla
 import * as api from "./services/api";
 import ApiKey from "./components/ApiKey";
 import DirectorF from "./components/DirectorF";
 import PeliculaF from "./components/PeliculaF";
 import PeliculaL from "./components/PeliculaL";
+//Importo la clase Cabecera y Aviso
+import Cabecera from "./components/Cabecera";
+import Aviso from "./components/Aviso";
 
 export default function App() {
   //Controlo el estado (R6), en el que solo reemplaza
@@ -12,10 +15,13 @@ export default function App() {
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState("");
   const [errorAccion, setErrorAccion] = useState("");
-  const [apiKey, setApiKey] = useState(() => sessionStorage.getItem(api.CLAVE_SESSION) ?? "");
+  const [apiKey, setApiKey] = useState(
+    () => sessionStorage.getItem(api.CLAVE_SESSION) ?? "",
+  );
   const [peliculaEditar, setPeliculaEditar] = useState(null);
   const [filtarPrioridad, setFiltrarPrioridad] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const totalDirectores = directores.length;
 
   //Controlo el estado (R7), en el que utilizo 'useEffect' con la contante 'filtarPrioridad'
   useEffect(() => {
@@ -29,7 +35,9 @@ export default function App() {
       try {
         //Pido las películas con prioridad y sin prioridad, y los directores
         const [peliculas, directores] = await Promise.all([
-          filtarPrioridad ? api.obtenerPeliculasPrioridad(filtarPrioridad) : api.obtenerPeliculas(),
+          filtarPrioridad
+            ? api.obtenerPeliculasPrioridad(filtarPrioridad)
+            : api.obtenerPeliculas(),
           api.obtenerDirectores(),
         ]);
         if (!cancelado) {
@@ -40,7 +48,7 @@ export default function App() {
         //Compruebo si el servidor de (api-cine) está apagado
         if (!cancelado) {
           setErrorCarga(error.message);
-        };
+        }
       } finally {
         if (!cancelado) {
           setCargando(false);
@@ -54,16 +62,16 @@ export default function App() {
     return () => {
       cancelado = true;
     };
-
   }, [filtarPrioridad]);
 
-
-  //Controlo el estado (R16), creo la función 'peliculasRefrescar()' 
+  //Controlo el estado (R16), creo la función 'peliculasRefrescar()'
   //ya que tras crear, editar o eleminar una pelicula se refleje automaticamente, sin tener que recargar la página
   async function peliculasRefrescar() {
     try {
-      const datos = filtarPrioridad ? await api.obtenerPeliculasPrioridad(filtarPrioridad) : await api.obtenerPeliculas();
-      setPeliculas(datos) //llamo al set de peliculas, ya que creo un nuevo array
+      const datos = filtarPrioridad
+        ? await api.obtenerPeliculasPrioridad(filtarPrioridad)
+        : await api.obtenerPeliculas();
+      setPeliculas(datos); //llamo al set de peliculas, ya que creo un nuevo array
     } catch (error) {
       setErrorAccion(error.message);
     }
@@ -103,7 +111,9 @@ export default function App() {
 
   //Controlo el estado (R14), creo la función actualiarHanders
   async function actualizarHanders(datosPelicula) {
-    const ok = await ejecutarAccion(() => api.actualizarPelicula(peliculaEditar.id, datosPelicula, apiKey));
+    const ok = await ejecutarAccion(() =>
+      api.actualizarPelicula(peliculaEditar.id, datosPelicula, apiKey),
+    );
     //Compruebo el estado ok
     if (ok) {
       setPeliculaEditar(null);
@@ -112,7 +122,9 @@ export default function App() {
 
   //Controlo el estado (R15), creo la función eliminarHanders
   function eliminarHanders(pelicula) {
-    const seguro = window.confirm(`¿Seguro que quieres eliminar "${pelicula.titulo}"?`);
+    const seguro = window.confirm(
+      `¿Seguro que quieres eliminar "${pelicula.titulo}"?`,
+    );
     //Compruebo el seguro
     if (!seguro) return;
     return ejecutarAccion(() => api.eliminarpelicula(pelicula.id, apiKey));
@@ -121,66 +133,82 @@ export default function App() {
   //controlo el estado (R13), creo la función crearDirectorHanders
   function crearDirectorHanders(datosDirector) {
     return ejecutarAccion(
-      () => api.crearDirector(datosDirector, apiKey), directoresRefrescar
+      () => api.crearDirector(datosDirector, apiKey),
+      directoresRefrescar,
     );
   }
 
-
   //Creo el HTML
   return (
-    <main className="app">
-      <h1>Cine — Gestión de películas</h1>
-
-      {/* Controlo los estados (R18, R19, R20) */}
-      <ApiKey apiKey={apiKey} onGuardar={setApiKey} />
-
-      {/*Controlo el estado  (R17) */}
-      {errorAccion && (
-        <p role="alert" className="banner-error">
-          {errorAccion}{" "}
-          <button onClick={() => setErrorAccion("")}>Cerrar</button>
-        </p>
-      )}
-      <DirectorF onCrear={crearDirectorHanders} ocupado={ocupado} />
-
-      <PeliculaF
-        key={peliculaEditar ? peliculaEditar.id : "nueva"}
-        directores={directores}
-        peliculaEditar={peliculaEditar}
-        onGuardar={(datos) =>
-          peliculaEditar ? actualizarHanders(datos) : crearHanders(datos)
-        }
-        onCancelar={() => setPeliculaEditar(null)}
-        ocupado={ocupado}
+    <>
+      {/* Se visualiza la barra superior con las pliculas y los directores */}
+      <Cabecera
+        totalPeliculas={peliculas.length}
+        totalDirectores={totalDirectores}
       />
 
-      {/* Controlo el estado ( R11), sirve para filtar por prioridad */}
-      <section className="filtro" aria-label="Filtro por prioridad">
-        <label htmlFor="filtro">Filtrar por prioridad:</label>
-        <select
-          id="filtro"
-          value={filtarPrioridad}
-          onChange={(e) => setFiltrarPrioridad(e.target.value)}
-        >
-          <option value="">Todas</option>
-          <option value="Alta">Alta</option>
-          <option value="Media">Media</option>
-          <option value="Baja">Baja</option>
-        </select>
-      </section>
+      <main className="container pb-5">
+        {/*Se muestra un aviso si falla alguna operación */}
+        <Aviso texto={errorAccion} onCerrar={() => setErrorAccion("")} />
 
-      {/* Controlo los estados (R8, R9) */}
-      <PeliculaL
-        peliculas={peliculas}
-        cargando={cargando}
-        error={errorCarga}
-        onEditar={setPeliculaEditar}
-        onEliminar={eliminarHanders}
-      />
-    </main>
+        <div className="row g-4">
+          {/*La columna izquierda con tiene los formularios */}
+          <div className="col-12 col-lg-4">
+            <ApiKey apiKey={apiKey} onGuardar={setApiKey} />
+
+            <DirectorF onCrear={crearDirectorHanders} ocupado={ocupado} />
+
+            <PeliculaF
+              key={peliculaEditar ? peliculaEditar.id : "nueva"}
+              directores={directores}
+              peliculaEditar={peliculaEditar}
+              onGuardar={(datos) =>
+                peliculaEditar ? actualizarHanders(datos) : crearHanders(datos)
+              }
+              onCancelar={() => setPeliculaEditar(null)}
+              ocupado={ocupado}
+            />
+          </div>
+
+          {/* La columna derecha contiene la lista de películas, además con el filtro para filtrar por película*/}
+          <section className="col-12 col-lg-8" aria-labelledby="titulo-lista">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <h2 id="titulo-lista" className="h4 mb-0">
+                Películas{" "}
+                <span className="badge text-bg-secondary">
+                  {peliculas.length}
+                </span>
+              </h2>
+
+              {/* Desplegable para filtar las películas por prioridad */}
+              <div className="d-flex align-items-center gap-2">
+                <label htmlFor="filtro" className="form-label mb-0">
+                  Prioridad:
+                </label>
+                <select
+                  id="filtro"
+                  className="form-select filtro-prioridad"
+                  value={filtarPrioridad}
+                  onChange={(e) => setFiltrarPrioridad(e.target.value)}
+                >
+                  <option value="">Todas</option>
+                  <option value="Alta">Alta</option>
+                  <option value="Media">Media</option>
+                  <option value="Baja">Baja</option>
+                </select>
+              </div>
+            </div>
+
+            <PeliculaL
+              peliculas={peliculas}
+              cargando={cargando}
+              error={errorCarga}
+              onEditar={setPeliculaEditar}
+              onEliminar={eliminarHanders}
+            />
+          </section>
+        </div>
+      </main>
+    </>
   );
 }
-
-
-
-
